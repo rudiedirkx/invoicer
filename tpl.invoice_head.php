@@ -1,3 +1,10 @@
+<?php
+
+use rdx\invoicer\Invoice;
+
+/** @var Invoice $invoice */
+
+?>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <title><?= html($invoice->client) ?> - <?= html($invoice->number_full) ?></title>
 <style>

@@ -6,9 +6,9 @@ use rdx\invoicer\Invoice;
 require 'inc.bootstrap.php';
 
 if (isset($_POST['config'])) {
-	$config->update($_POST['config']);
+	config()->update($_POST['config']);
 
-	return do_redirect('index');
+	do_redirect('index');
 }
 
 $clients = Client::all('1 ORDER BY name');
@@ -60,15 +60,15 @@ include 'tpl.invoices.php';
 	<table>
 		<tr>
 			<th>Company name</th>
-			<td><input class="config-wide" name="config[company_name]" value="<?= html($config->company_name) ?>" /></td>
+			<td><input class="config-wide" name="config[company_name]" value="<?= html(config()->company_name) ?>" /></td>
 		</tr>
 		<tr>
 			<th>Company header</th>
-			<td><textarea class="config-wide" name="config[company_header]" rows="5"><?= html($config->company_header) ?></textarea></td>
+			<td><textarea class="config-wide" name="config[company_header]" rows="5"><?= html(config()->company_header) ?></textarea></td>
 		</tr>
 		<tr>
 			<th>VAT</th>
-			<td><input class="config-number" name="config[vat]" value="<?= html($config->vat) ?>" type="number" /> %</td>
+			<td><input class="config-number" name="config[vat]" value="<?= html(config()->vat) ?>" type="number" /> %</td>
 		</tr>
 	</table>
 

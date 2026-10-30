@@ -1,6 +1,13 @@
+<?php
+
+use rdx\invoicer\Invoice;
+
+/** @var Invoice $invoice */
+
+?>
 <p class="us">
-	<b><?= html($config->company_name) ?></b>
-	<?= $config->company_header ?>
+	<b><?= html(config()->company_name) ?></b>
+	<?= config()->company_header ?>
 </p>
 
 <p class="them">

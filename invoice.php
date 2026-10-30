@@ -13,7 +13,7 @@ if (isset($_POST['number'], $_POST['description'], $_POST['notes'], $_POST['bill
 
 	if ($action === 'delete') {
 		$invoice->delete();
-		return do_redirect('client', ['id' => $invoice->client_id]);
+		do_redirect('client', ['id' => $invoice->client_id]);
 	}
 
 	$lines = $invoice->lines;
@@ -44,7 +44,7 @@ if (isset($_POST['number'], $_POST['description'], $_POST['notes'], $_POST['bill
 		exit;
 	}
 
-	return do_redirect('invoice', ['id' => $invoice->id]);
+	do_redirect('invoice', ['id' => $invoice->id]);
 }
 
 if (isset($_POST['_copy'], $_POST['number'], $_POST['description'])) {
@@ -53,7 +53,7 @@ if (isset($_POST['_copy'], $_POST['number'], $_POST['description'])) {
 		'description' => $_POST['description'],
 	], !empty($_POST['copy_lines']));
 
-	return do_redirect('invoice', ['id' => $id]);
+	do_redirect('invoice', ['id' => $id]);
 }
 
 require 'tpl.header.php';

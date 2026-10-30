@@ -21,7 +21,7 @@ class Time implements InvoiceType {
 	}
 
 	public function getMoney(Invoice $invoice, int $subtotal) : int {
-		return round($subtotal / 60 * $invoice->rate);
+		return (int) round($subtotal / 60 * $invoice->rate);
 	}
 
 	public function getPretty(int $subtotal) : string {

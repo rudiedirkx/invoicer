@@ -7,19 +7,23 @@ use Dompdf\Options;
 
 class Invoice extends Model {
 
-	const MONTHS = [
+	private const MONTHS = [
 		'nl' => ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
 		'en' => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
 	];
 
 	static public $_table = 'invoices';
 
-	static public $types = [
+	/** @var array<string, class-string<InvoiceType>> */
+	static public array $types = [
 		'time' => Types\Time::class,
 		'day_time' => Types\DayTime::class,
 		'specific' => Types\Specific::class,
 	];
 
+	/**
+	 * @return array<string, string>
+	 */
 	static public function getTypesOptions() : array {
 		return array_map(function($class) {
 			return (new $class())->getLabel();
@@ -28,8 +32,11 @@ class Invoice extends Model {
 
 
 
+	/**
+	 * @param AssocArray $override
+	 */
 	public function copy( array $override, bool $copyLines = false ) : int {
-		$id = self::insert($override + [
+		self::insert($override + [
 			'updated_on' => time(),
 			'client_id' => $this->client_id,
 			'number' => $this->number,
@@ -37,6 +44,7 @@ class Invoice extends Model {
 			'type' => $this->type,
 			'rate' => $this->rate,
 		]);
+		$id = self::$_db->insert_id();
 
 		if ($copyLines) {
 			foreach ($this->lines as $line) {
@@ -54,9 +62,6 @@ class Invoice extends Model {
 
 	public function renderHtml() : string {
 		$html = call_user_func(function(Invoice $invoice) {
-			$config = $GLOBALS['config'];
-			$vat = $this->vat;
-			$root = dirname(__DIR__);
 			ob_start();
 			require $this->typer->getPdfTemplate();
 			return ob_get_clean();
@@ -79,7 +84,7 @@ class Invoice extends Model {
 		return $this->typer->getSummary($this);
 	}
 
-	static public function presave(array &$data) {
+	static public function presave(array &$data) : void {
 		self::presaveTrim($data);
 		self::presaveNull($data, ['rate', 'billing_date']);
 
@@ -106,27 +111,33 @@ class Invoice extends Model {
 
 
 
-	protected function get_use_searchable_descriptions() {
+	/**
+	 * @return array<int, string>
+	 */
+	protected function get_use_searchable_descriptions() : array {
 		$prev = $this->number ? self::first([
 			'client_id' => $this->client_id,
-			'number' => $this->number - 1,
+			'number' => (int) $this->number - 1,
 		]) : null;
 		$descs = array_unique([...$this->searchable_descriptions, ...$prev->searchable_descriptions ?? []]);
 		natcasesort($descs);
 		return $descs;
 	}
 
-	protected function get_searchable_descriptions() {
+	/**
+	 * @return array<int, string>
+	 */
+	protected function get_searchable_descriptions() : array {
 		$descs = array_unique(array_column($this->lines, 'description'));
 		natcasesort($descs);
 		return $descs;
 	}
 
-	protected function get_next_number() {
-		return $this->number + 1;
+	protected function get_next_number() : int {
+		return (int) $this->number + 1;
 	}
 
-	protected function get_next_description() {
+	protected function get_next_description() : string {
 		$months = self::MONTHS[INVOICER_LOCALE];
 		$pattern = '#\b(' . implode('|', array_map('preg_quote', $months)) . ') (\d{4})\b#i';
 		if (preg_match($pattern, $this->description, $match)) {
@@ -137,7 +148,7 @@ class Invoice extends Model {
 				$upper = $m !== false;
 			}
 			if ($m !== false) {
-				$y = $match[2];
+				$y = (int) $match[2];
 				$m++;
 				if ($m == count($months)) {
 					$m = 0;
@@ -160,35 +171,35 @@ class Invoice extends Model {
 		return new $class();
 	}
 
-	protected function get_filename() {
+	protected function get_filename() : string {
 		return get_ascii("{$this->client->name} {$this->number_full}", '-') . '.pdf';
 	}
 
 	protected function get_vat() : int {
-		return $GLOBALS['config']->vat;
+		return (int) config()->vat;
 	}
 
-	protected function get_summary() {
+	protected function get_summary() : string {
 		return rtrim($this->num_lines . ' lines, ' . $this->getTypedSummary(), ', ');
 	}
 
-	protected function get_number_full() {
+	protected function get_number_full() : string {
 		return $this->client->prefix_padded . $this->number_padded;
 	}
 
-	protected function get_number_padded() {
+	protected function get_number_padded() : string {
 		return str_pad($this->number, 3, '0', STR_PAD_LEFT);
 	}
 
-	protected function get_total_subtotal_money() {
+	protected function get_total_subtotal_money() : int {
 		return $this->typer->getMoney($this, $this->total_subtotal);
 	}
 
-	protected function get_total_subtotal_money_inc_vat() {
+	protected function get_total_subtotal_money_inc_vat() : float {
 		return $this->total_subtotal_money * (100 + $this->vat) / 100;
 	}
 
-	protected function get_total_subtotal_time() {
+	protected function get_total_subtotal_time() : string {
 		return InvoiceLine::minutesToPretty($this->total_subtotal);
 	}
 

@@ -14,20 +14,22 @@ if (isset($_POST['name'], $_POST['prefix'], $_POST['billing_name'], $_POST['bill
 		$client->update($data);
 	}
 	else {
-		$client->id = Client::insert($data);
+		Client::insert($data);
+		$client->id = db()->insert_id();
 	}
 
-	return do_redirect('client', ['id' => $client->id]);
+	do_redirect('client', ['id' => $client->id]);
 }
 
 if (isset($_POST['new_invoice_type'])) {
-	$id = Invoice::insert([
+	Invoice::insert([
 		'type' => $_POST['new_invoice_type'],
 		'client_id' => $client->id,
 		'number' => 0,
 	]);
+	$id = db()->insert_id();
 
-	return do_redirect('invoice', ['id' => $id]);
+	do_redirect('invoice', ['id' => $id]);
 }
 
 require 'tpl.header.php';

@@ -1,38 +1,50 @@
 <?php
 
+use rdx\invoicer\Config;
 use rdx\invoicer\InvoiceLine;
 
-function get_ascii( string $raw, string $delim = '-' ) {
+function get_ascii( string $raw, string $delim = '-' ) : string {
 	return trim(preg_replace('#[' . preg_quote($delim, '#') . ']+#', $delim, preg_replace('#[^a-z0-9]+#i', $delim, $raw)), $delim);
 }
 
-function get_url( $path, $query = array() ) {
+/**
+ * @param AssocArray $query
+ */
+function get_url( string $path, array $query = array() ) : string {
 	$query = $query ? '?' . http_build_query($query) : '';
 	$path = $path ? $path . '.php' : basename($_SERVER['SCRIPT_NAME']);
 	return $path . $query;
 }
 
-function do_redirect( $path, $query = array() ) {
+/**
+ * @param AssocArray $query
+ */
+function do_redirect( string $path, array $query = array() ) : never {
 	$url = get_url($path, $query);
 	header('Location: ' . $url);
+	exit;
 }
 
-function html_asset( $src ) {
+function html_asset( string $src ) : string {
 	$buster = '?_' . filemtime($src);
 	return $src . $buster;
 }
 
-function html_money( float $amount, $decimals = 2, string $locale = INVOICER_LOCALE, bool $currency = true ) {
+function html_money( float $amount, int $decimals = 2, string $locale = INVOICER_LOCALE, bool $currency = true ) : string {
 	$seps = InvoiceLine::MONEY_SEPARATORS[$locale];
 	$currency = $currency ? INVOICER_CURRENCY . ' ' : '';
 	return $currency . number_format($amount, $decimals, $seps[1], $seps[0]);
 }
 
-function out_date( ?string $date ) {
+function out_date( ?string $date ) : string {
 	return $date ? date('j-n-Y', strtotime($date)) : '';
 }
 
-function html_options( $options, $selected = null, $empty = '' ) {
+/**
+ * @param array<int|string, string> $options
+ * @param array<int|string>|int|string|null $selected
+ */
+function html_options( array $options, array|int|string|null $selected = null, string $empty = '' ) : string {
 	$selected = (array) $selected;
 
 	$html = '';
@@ -44,6 +56,14 @@ function html_options( $options, $selected = null, $empty = '' ) {
 	return $html;
 }
 
-function html( $text ) {
+function html( string|int|float|Stringable|null $text ) : string {
 	return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8') ?: htmlspecialchars((string)$text, ENT_QUOTES, 'ISO-8859-1');
+}
+
+function db() : db_generic {
+	return $GLOBALS['db'];
+}
+
+function config() : Config {
+	return $GLOBALS['config'];
 }

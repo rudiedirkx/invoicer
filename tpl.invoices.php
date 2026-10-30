@@ -2,6 +2,12 @@
 
 use rdx\invoicer\Invoice;
 
+/**
+ * @var array<int, Invoice> $invoices
+ * @var bool $show_client
+ * @var bool $show_total
+ */
+
 Invoice::eagers($invoices, ['num_lines', 'total_subtotal']);
 
 ?>

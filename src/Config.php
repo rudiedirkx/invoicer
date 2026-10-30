@@ -7,13 +7,13 @@ use ReflectionClass;
 
 class Config {
 
-	const TABLE = 'config';
+	private const TABLE = 'config';
 
-	protected $db;
+	protected db_generic $db;
 
-	public $company_name;
-	public $company_header;
-	public $vat;
+	public string $company_name;
+	public string $company_header;
+	public string $vat;
 
 	static public function create(db_generic $db) : self {
 		$store = $db->select_fields(self::TABLE, 'name, value', '1');
@@ -43,7 +43,10 @@ class Config {
 		$this->db->insert(self::TABLE, compact('name', 'value'));
 	}
 
-	public function update(array $config) {
+	/**
+	 * @param array<string, string> $config
+	 */
+	public function update(array $config) : void {
 		foreach ($config as $name => $value) {
 			$this->set($name, $value);
 		}

@@ -6,11 +6,11 @@ use RuntimeException;
 
 class InvoiceLine extends Model {
 
-	const PRETTY_MINUTES = [
+	private const PRETTY_MINUTES = [
 		'nl' => ['u', 'm'],
 		'en' => ['h', 'm'],
 	];
-	const MONEY_SEPARATORS = [
+	public const MONEY_SEPARATORS = [
 		'nl' => ['.', ','],
 		'en' => [',', '.'],
 	];
@@ -19,21 +19,21 @@ class InvoiceLine extends Model {
 
 
 
-	protected function get_subtotal_time() {
+	protected function get_subtotal_time() : string {
 		return self::minutesToPretty($this->subtotal);
 	}
 
-	protected function get_subtotal_pretty() {
+	protected function get_subtotal_pretty() : string {
 		return $this->invoice->typer->getPretty($this->subtotal);
 	}
 
-	protected function get_subtotal_money() {
+	protected function get_subtotal_money() : int {
 		return $this->invoice->typer->getMoney($this->invoice, $this->subtotal);
 	}
 
 
 
-	static public function presave(array &$data) {
+	static public function presave(array &$data) : void {
 		self::presaveTrim($data);
 		self::presaveNull($data, ['day']);
 

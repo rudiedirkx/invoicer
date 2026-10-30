@@ -9,8 +9,11 @@ require 'env.php';
 ini_set('html_errors', '0');
 header('Content-type: text/plain; charset=utf-8');
 
-$db = db_sqlite::open(array('database' => DB_FILE));
-if ( !$db ) {
+$db = new db_sqlite(DB_FILE);
+try {
+	$db->connect();
+}
+catch (db_exception $ex) {
 	exit('No database connecto...');
 }
 

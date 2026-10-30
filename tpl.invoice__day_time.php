@@ -1,10 +1,17 @@
+<?php
+
+use rdx\invoicer\Invoice;
+
+/** @var Invoice $invoice */
+
+?>
 <html>
 	<head>
-		<? require $root . '/tpl.invoice_head.php'; ?>
+		<? require __DIR__ . '/tpl.invoice_head.php'; ?>
 	</head>
 
 	<body>
-		<? require $root . '/tpl.invoice_top.php'; ?>
+		<? require __DIR__ . '/tpl.invoice_top.php'; ?>
 
 		<table class="lines">
 			<tr class="space-after">
@@ -29,9 +36,9 @@
 				<td class="money"><?= html_money($subtotal = $invoice->total_subtotal / 60 * $invoice->rate) ?></td>
 			</tr>
 			<tr class="space-before">
-				<td colspan="2">BTW <?= $vat ?>%</td>
+				<td colspan="2">BTW <?= $invoice->vat ?>%</td>
 				<td></td>
-				<td class="money"><?= html_money($vat = $subtotal * $vat/100) ?></td>
+				<td class="money"><?= html_money($vatAmount = $subtotal * $invoice->vat / 100) ?></td>
 			</tr>
 			<?if ($invoice->client->billing_footer): ?>
 				<tr class="space-before client-footer">
@@ -41,10 +48,10 @@
 			<tr class="space-before total">
 				<td colspan="2">Totaal</td>
 				<td></td>
-				<td class="money"><?= html_money($subtotal + $vat) ?></td>
+				<td class="money"><?= html_money($subtotal + $vatAmount) ?></td>
 			</tr>
 		</table>
 
-		<? require $root . '/tpl.invoice_bottom.php'; ?>
+		<? require __DIR__ . '/tpl.invoice_bottom.php'; ?>
 	</body>
 </html>

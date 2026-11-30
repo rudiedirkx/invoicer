@@ -29,8 +29,11 @@ button:default {
 	font-weight: bold;
 }
 
-.mobile-line + .mobile-line:before {
-	content: " | ";
+.invoice-footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5em 1em;
 }
 
 span.unicode-icon {
@@ -86,16 +89,6 @@ span.unicode-icon {
 @media (max-width: 420px) {
 	button, select {
 		padding: 8px 10px;
-	}
-
-	.mobile-line {
-		display: block;
-	}
-	.mobile-line + .mobile-line {
-		margin-top: 0.5em;
-	}
-	.mobile-line + .mobile-line:before {
-		display: none;
 	}
 
 	.config-wide {

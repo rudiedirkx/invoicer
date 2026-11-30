@@ -70,6 +70,14 @@ include 'tpl.invoices.php';
 			<th>VAT</th>
 			<td><input class="config-number" name="config[vat]" value="<?= html(config()->vat) ?>" type="number" /> %</td>
 		</tr>
+		<tr>
+			<th>Mail from name</th>
+			<td><input class="config-wide" name="config[mail_from_name]" value="<?= html(config()->mail_from_name) ?>" /></td>
+		</tr>
+		<tr>
+			<th>Mail subject</th>
+			<td><input class="config-wide" name="config[mail_subject]" value="<?= html(config()->mail_subject) ?>" placeholder="Factuur MONTH YEAR" /></td>
+		</tr>
 	</table>
 
 	<p><button>Save</button></p>

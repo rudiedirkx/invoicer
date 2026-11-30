@@ -14,6 +14,8 @@ class Config {
 	public string $company_name;
 	public string $company_header;
 	public string $vat;
+	public string $mail_from_name;
+	public string $mail_subject;
 
 	static public function create(db_generic $db) : self {
 		$store = $db->select_fields(self::TABLE, 'name, value', '1');

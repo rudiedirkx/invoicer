@@ -4,6 +4,13 @@ namespace rdx\invoicer;
 
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use League\CommonMark\CommonMarkConverter;
+use RuntimeException;
+use Symfony\Component\Mailer\Transport\Smtp\Auth\LoginAuthenticator;
+use Symfony\Component\Mailer\Transport\Smtp\Auth\PlainAuthenticator;
+use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
 
 class Invoice extends Model {
 
@@ -78,6 +85,118 @@ class Invoice extends Model {
 		$dompdf->render();
 
 		return $dompdf;
+	}
+
+	public function canSendEmail() : bool {
+		if (!INVOICER_SMTP_HOST || !INVOICER_SMTP_PORT || !INVOICER_SMTP_USER || !INVOICER_SMTP_PASS) {
+			return false;
+		}
+
+		if (!config()->mail_subject) {
+			return false;
+		}
+
+		return $this->client->billing_email && $this->client->billing_email_text;
+	}
+
+	public function sendEmail() : void {
+		$email = $this->createEmail();
+
+		$transport = new EsmtpTransport(INVOICER_SMTP_HOST, INVOICER_SMTP_PORT);
+		$transport->setRequireTls(true);
+		// $transport->setAuthenticators([new PlainAuthenticator(), new LoginAuthenticator()]);
+		$transport->setUsername(INVOICER_SMTP_USER);
+		$transport->setPassword(INVOICER_SMTP_PASS);
+		$sent = $transport->send($email);
+		if (!$sent) {
+			throw new RuntimeException('Email not sent');
+		}
+
+		$now = time();
+		if (INVOICER_MAIL_LOG) {
+			$this->writeEmailLog($sent->getDebug(), $now);
+		}
+
+		$this->update([
+			'emailed_on' => $now,
+			'emailed_id' => $sent->getMessageId(),
+		]);
+		// echo $sent->getDebug();
+	}
+
+	protected function writeEmailLog( string $debug, int $time ) : void {
+		$debug = preg_replace([
+			'#(> AUTH \S+ ).+#',
+			'#(< 334 .*\s+\[[^\]]+\] > ).+#',
+		], '$1***', $debug);
+
+		$file = sprintf(INVOICER_MAIL_LOG, $this->id . '-' . $time);
+		file_put_contents($file, $debug);
+	}
+
+	protected function renderEmailHtml() : string {
+		$subject = $this->getEmailSubject();
+		$text = $this->getEmailText();
+
+		$converter = new CommonMarkConverter([
+			'html_input' => 'escape',
+			'allow_unsafe_links' => false,
+		]);
+		$body = $converter->convert($text)->getContent();
+
+		ob_start();
+		require dirname(__DIR__) . '/tpl.invoice_email.php';
+		return ob_get_clean();
+	}
+
+	public function createEmail() : Email {
+		$subject = $this->getEmailSubject();
+		$text = $this->getEmailText();
+		$html = $this->renderEmailHtml();
+		$pdf = $this->renderPdf()->output();
+
+		$from = new Address(INVOICER_SMTP_USER, config()->mail_from_name);
+		$to = new Address($this->client->billing_email, $this->client->billing_name);
+
+		$email = (new Email())
+			->from($from)
+			->to($to)
+			->subject($subject)
+			->text($text)
+			->html($html)
+			->attach($pdf, $this->filename, 'application/pdf');
+
+		if (INVOICER_MAIL_BCC) {
+			$email->bcc(INVOICER_MAIL_BCC);
+		}
+
+		return $email;
+	}
+
+	protected function getEmailSubject() : string {
+		$placeholders = $this->getEmailPlaceholders();
+		return strtr(config()->mail_subject, $placeholders);
+	}
+
+	protected function getEmailText() : string {
+		$placeholders = $this->getEmailPlaceholders();
+		return strtr($this->client->billing_email_text ?? '', $placeholders);
+	}
+
+	/**
+	 * @return array<string, string>
+	 */
+	protected function getEmailPlaceholders() : array {
+		$months = self::MONTHS[INVOICER_LOCALE];
+		$billed = $this->billing_date ?? 'today';
+		$period = strtotime($billed . ' -1 week');
+		$month = (int) date('n', $period);
+
+		return [
+			'MONTH' => $months[$month - 1],
+			'YEAR' => date('Y', $period),
+			'FROM_NAME' => config()->mail_from_name,
+		];
 	}
 
 	public function getTypedSummary() : string {
@@ -171,8 +290,12 @@ class Invoice extends Model {
 		return new $class();
 	}
 
+	protected function get_basename() : string {
+		return get_ascii("{$this->client->name} {$this->number_full}", '-');
+	}
+
 	protected function get_filename() : string {
-		return get_ascii("{$this->client->name} {$this->number_full}", '-') . '.pdf';
+		return $this->basename . '.pdf';
 	}
 
 	protected function get_vat() : int {

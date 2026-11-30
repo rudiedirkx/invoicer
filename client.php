@@ -8,8 +8,8 @@ require 'inc.bootstrap.php';
 $client = ($_GET['id'] ?? 0) === 'new' ? new Client(['name' => 'NEW']) : Client::find($_GET['id'] ?? 0);
 if (!$client) exit('No client');
 
-if (isset($_POST['name'], $_POST['prefix'], $_POST['billing_name'], $_POST['billing_footer'], $_POST['address'], $_POST['notes'], $_POST['billing_email'])) {
-	$data = array_intersect_key($_POST, array_flip(['name', 'prefix', 'billing_name', 'billing_footer', 'address', 'notes', 'billing_email']));
+if (isset($_POST['name'], $_POST['prefix'], $_POST['billing_name'], $_POST['billing_footer'], $_POST['address'], $_POST['notes'], $_POST['billing_email'], $_POST['billing_email_text'])) {
+	$data = array_intersect_key($_POST, array_flip(['name', 'prefix', 'billing_name', 'billing_footer', 'address', 'notes', 'billing_email', 'billing_email_text']));
 	if ($client->id) {
 		$client->update($data);
 	}
@@ -64,6 +64,10 @@ $invoices = $client->invoices;
 					<a href="mailto:<?= html($client->billing_email) ?>">mail</a>
 				<? endif ?>
 			</td>
+		</tr>
+		<tr>
+			<th>Billing email text</th>
+			<td><textarea class="client-wide" name="billing_email_text" rows="6" placeholder="Markdown, with MONTH, YEAR and FROM_NAME"><?= html($client->billing_email_text) ?></textarea></td>
 		</tr>
 		<tr>
 			<th>Address</th>

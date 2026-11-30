@@ -64,6 +64,9 @@ require 'tpl.header.php';
 	<a href="<?= get_url('client', ['id' => $invoice->client_id]) ?>"><?= html($invoice->client) ?></a> -
 	<?= html($invoice->number_full) ?> -
 	<a href="<?= get_url('pdf', ['id' => $invoice->id]) ?>">PDF</a>
+	<? if ($invoice->canSendEmail()): ?>
+		- <a href="<?= get_url('email', ['id' => $invoice->id]) ?>">EMAIL</a>
+	<? endif ?>
 </h1>
 
 <form method="post" action>
@@ -93,25 +96,19 @@ require 'tpl.header.php';
 		<? endforeach ?>
 	</datalist>
 
-	<p>
-		<span class="mobile-line">
-			<button name="_action" value="save">Save</button>
-		</span>
-		<!-- &nbsp; | &nbsp; -->
-		<span class="mobile-line">
-			Billing date: <input name="billing_date" type="date" value="<?= html($invoice->billing_date) ?>" />
-			<button name="_action" value="finish">Finish &amp; download</button>
-		</span>
-		<span class="mobile-line">
-			Paid: <input name="paid_date" type="date" value="<?= html($invoice->paid_date) ?>" />
-		</span>
-		<!-- &nbsp; | &nbsp; -->
-		<span class="mobile-line">
-			<button name="_action" value="delete" style="color: #c00" onclick="return confirm('Sure??') && confirm('Nooooo. Yes?')">Delete</button>
-		</span>
-	</p>
-	<p>
+	<p class="invoice-footer">
+		<label>Billing date: <input name="billing_date" type="date" value="<?= html($invoice->billing_date) ?>" /></label>
+		<label>Paid: <input name="paid_date" type="date" value="<?= html($invoice->paid_date) ?>" /></label>
 		<input class="invoice-notes" name="notes" value="<?= html($invoice->notes ?? '') ?>" placeholder="Admin notes..." />
+	</p>
+
+	<p class="invoice-footer">
+		<button name="_action" value="save">Save</button>
+		<button name="_action" value="finish">Finish &amp; download</button>
+		<? if ($invoice->emailed_on): ?>
+			<span title="<?= html($invoice->emailed_id) ?>">Emailed: <?= date('j-n-Y H:i', $invoice->emailed_on) ?></span>
+		<? endif ?>
+		<button name="_action" value="delete" style="color: #c00; margin-left: 2em" onclick="return confirm('Sure??') && confirm('Nooooo. Yes?')">Delete</button>
 	</p>
 </form>
 

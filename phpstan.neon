@@ -16,6 +16,13 @@ parameters:
 		- DB_FILE
 		- INVOICER_CURRENCY
 		- INVOICER_LOCALE
+		- INVOICER_MAIL_LOG
+		- INVOICER_SMTP_HOST
+		- INVOICER_SMTP_PORT
+		- INVOICER_SMTP_USER
+		- INVOICER_SMTP_PASS
+		- INVOICER_MAIL_BCC
+	usePathConstantsAsConstantString: true
 	rdx_dbfw:
 		aroPropertiesSchemaFile: 'inc.db-schema.php'
 	treatPhpDocTypesAsCertain: false

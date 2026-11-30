@@ -1,7 +1,7 @@
 <?php
 
 return [
-	'version' => 10,
+	'version' => 13,
 	'tables' => [
 		'config' => [
 			'name',
@@ -16,6 +16,7 @@ return [
 			'billing_footer',
 			'notes',
 			'billing_email',
+			'billing_email_text',
 		],
 		'invoices' => [
 			'id' => ['pk' => true],
@@ -27,6 +28,8 @@ return [
 			'rate' => ['unsigned' => true],
 			'billing_date' => ['type' => 'date'],
 			'paid_date' => ['type' => 'date'],
+			'emailed_on' => ['unsigned' => true],
+			'emailed_id',
 			'notes',
 		],
 		'invoice_lines' => [

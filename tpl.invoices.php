@@ -16,6 +16,9 @@ body:not(.show-dates) .dates-date,
 body:not(.show-admin-notes) .admin-notes {
 	display: none;
 }
+td.emailed {
+	background-color: #afa;
+}
 </style>
 
 <div class="vscroll" tabindex="-1">
@@ -46,11 +49,11 @@ body:not(.show-admin-notes) .admin-notes {
 				<? $total += $invoice->total_subtotal_money ?>
 				<tr>
 					<td nowrap><a href="<?= get_url('invoice', ['id' => $invoice->id]) ?>"><?= html($invoice->number_full) ?></a></td>
-					<td class="c">
+					<td class="c<?= $invoice->emailed_id ? ' emailed' : '' ?>" title="<?= html($invoice->dates_title) ?>">
 						<? if ($invoice->paid_date): ?>
-							<span class="unicode-icon paid" title="<?= out_date($invoice->paid_date) ?> (<?= out_date($invoice->billing_date) ?>)">&#128176;</span>
+							<span class="unicode-icon paid">&#128176;</span>
 						<? elseif ($invoice->billing_date): ?>
-							<span class="unicode-icon billed" title="<?= out_date($invoice->billing_date) ?>">&#128338;</span>
+							<span class="unicode-icon billed">&#128338;</span>
 						<? endif ?>
 					</td>
 					<td class="dates-date r" nowrap><?= html_money(round($invoice->total_subtotal_money_inc_vat), 0, currency: false) ?></td>

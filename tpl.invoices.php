@@ -57,8 +57,8 @@ td.emailed {
 						<? endif ?>
 					</td>
 					<td class="dates-date r" nowrap><?= html_money(round($invoice->total_subtotal_money_inc_vat), 0, currency: false) ?></td>
-					<td class="dates-date" nowrap><?= $invoice->billing_date ?></td>
-					<td class="dates-date" nowrap><?= $invoice->paid_date ?></td>
+					<td class="dates-date" nowrap><?= out_date($invoice->billing_date) ?></td>
+					<td class="dates-date" nowrap><?= out_date($invoice->paid_date) ?></td>
 					<? if ($show_client): ?>
 						<td><?= html($invoice->client) ?></td>
 					<? endif ?>

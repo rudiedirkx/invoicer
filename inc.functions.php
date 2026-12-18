@@ -36,8 +36,16 @@ function html_money( float $amount, int $decimals = 2, string $locale = INVOICER
 	return $currency . number_format($amount, $decimals, $seps[1], $seps[0]);
 }
 
-function out_date( ?string $date ) : string {
-	return $date ? date('j-n-Y', strtotime($date)) : '';
+function out_date( null|int|string $date, ?string $format = null ) : string {
+	if (!$date) {
+		return '';
+	}
+	$time = is_numeric($date) ? (int) $date : strtotime($date);
+	return date($format ?? 'd-m-Y', $time);
+}
+
+function out_datetime( null|int|string $time ) : string {
+	return out_date($time, 'd-m-Y H:i');
 }
 
 /**

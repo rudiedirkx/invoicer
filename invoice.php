@@ -106,7 +106,7 @@ require 'tpl.header.php';
 		<button name="_action" value="save">Save</button>
 		<button name="_action" value="finish">Finish &amp; download</button>
 		<? if ($invoice->emailed_on): ?>
-			<span title="<?= html($invoice->emailed_id) ?>">Emailed: <?= date('j-n-Y H:i', $invoice->emailed_on) ?></span>
+			<span title="<?= html($invoice->emailed_id) ?>">Emailed: <?= out_datetime($invoice->emailed_on) ?></span>
 		<? endif ?>
 		<button name="_action" value="delete" style="color: #c00; margin-left: 2em" onclick="return confirm('Sure??') && confirm('Nooooo. Yes?')">Delete</button>
 	</p>

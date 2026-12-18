@@ -328,7 +328,7 @@ class Invoice extends Model {
 
 	protected function get_dates_title() : string {
 		$billed = out_date($this->billing_date) ?: '-';
-		$emailed = $this->emailed_on ? date('j-n-Y H:i', $this->emailed_on) : '-';
+		$emailed = out_datetime($this->emailed_on) ?: '-';
 		$paid = out_date($this->paid_date) ?: '-';
 		return "Billed $billed\nEmailed $emailed\nPaid $paid";
 	}
